@@ -9,6 +9,7 @@
     "pnpm": ">=10.0.0"
   },
   "scripts": {
+    "mini-nuxt": "node ./packages/core/src/cli/index.ts",
     "dev": "pnpm --filter @mini-nuxt/playground run dev",
     "build": "pnpm --filter @mini-nuxt/playground run build",
     "preview": "pnpm --filter @mini-nuxt/playground run preview",

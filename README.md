@@ -40,4 +40,11 @@ GitHub からクローンしたプロジェクトのルートを Codex で開く
 
 第1章（プロジェクトの初期構築）が完了。第2章以降は、必要な粒度で `2-1`、`2-2` のような小章に分けて進める。
 
-最終的な CLI の目標（現時点では実行不可）：`pnpm mini-nuxt dev` / `build` / `preview` / `generate`（各コマンドはロードマップに沿って実装する）。
+### CLI の入口
+
+```sh
+pnpm mini-nuxt --help
+pnpm mini-nuxt dev --cwd playground
+```
+
+現在の CLI は `dev`・`build`・`preview` を認識し、対象ディレクトリを解決する。各コマンドの実行処理はロードマップに沿って追加する。サンプルアプリの開発サーバーは、ルートで `pnpm dev` を実行すると起動する。
