@@ -7,6 +7,14 @@ type CliArgs =
   | { kind: 'help' }
   | { kind: 'command'; command: Command; cwd: string };
 
+/**
+ * CLI の引数を解析し、実行するコマンドと対象ディレクトリを決める。
+ *
+ * @param args `process.argv.slice(2)` で取り出したコマンド名とオプション。
+ * @param currentDirectory 相対パスの解決に使う現在の作業ディレクトリ。`--cwd` を省略すると対象になる。
+ * @returns 引数なし、`--help`、`-h` の場合はヘルプ。それ以外はコマンド名と対象の絶対パス。
+ * @throws {Error} 引数が不正か、対象を既存のディレクトリとして確認できない場合。
+ */
 export function parseCliArgs(
   args: readonly string[],
   currentDirectory: string
