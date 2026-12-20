@@ -59,6 +59,13 @@ Nuxt 4 は `app/app.vue` をアプリのルートコンポーネントとして�
 3. ルートから `pnpm build` を実行したとき、どのパッケージのスクリプトが動き、成果物はどこに出るか。
 4. core が Vue を `peerDependencies` に宣言すると、利用側に何を求めることになるか。
 
+回答と補足
+
+1. `workspace:*` は依存先を同じワークスペース内のパッケージに指定する。`exports` はパッケージ名で import したときの入口を `./src/index.ts` に指定する。
+2. `createMiniNuxtApp(App)` は Vue の `createApp` を呼び出してアプリを返す。`mount('#app')` が DOM に描画し、カウンターの状態は `App.vue` の `ref(0)` が持つ。
+3. ルートの `pnpm build` は `playground` のスクリプトに委譲する。Vite が import された core のコードも処理し、成果物を `playground/dist/` に出力する。
+4. `peerDependencies` で、core は利用側に互換性のある Vue（`^3.5.48`）を求める。
+
 ## 8. 完了確認・残課題
 
-実装と検証は完了。理解度確認とユーザーの完了確認を経て、ロードマップの 2-3 と第2章を完了に更新する。
+実装・検証・理解度確認を終え、ユーザーの完了確認を受けてロードマップの 2-3 と第2章を完了に更新した。次の小章は 3-1「CLI の入口と引数解析」。
