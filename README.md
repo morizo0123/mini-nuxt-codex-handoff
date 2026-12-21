@@ -47,4 +47,4 @@ pnpm mini-nuxt --help
 pnpm mini-nuxt dev --cwd playground
 ```
 
-現在の CLI は `dev`・`build`・`preview` を認識し、対象ディレクトリを解決する。各コマンドの実行処理はロードマップに沿って追加する。サンプルアプリの開発サーバーは、ルートで `pnpm dev` を実行すると起動する。
+`dev --cwd playground` は `playground` を対象に Vite の開発サーバーを起動する。表示されたローカル URL を開き、停止するときは `Ctrl+C` を押す。ルートの `pnpm dev` からも同じアプリを起動できる。`build` と `preview` の実行処理は 3-3 で扱う。

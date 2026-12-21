@@ -9,6 +9,10 @@ importers:
   .: {}
 
   packages/core:
+    dependencies:
+      vite:
+        specifier: 8.4.4
+        version: 8.4.4(@types/node@24.19.5)
     devDependencies:
       '@types/node':
         specifier: 24.19.5

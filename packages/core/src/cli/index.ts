@@ -8,6 +8,9 @@ try {
 
   if (args.kind === 'help') {
     console.log(usage);
+  } else if (args.command === 'dev') {
+    const { startDevServer } = await import('./dev.ts');
+    await startDevServer(args.cwd);
   } else {
     console.error(
       `mini-nuxt ${args.command}: command execution is pending (cwd: ${args.cwd}).`

@@ -6,6 +6,9 @@
   "exports": {
     ".": "./src/index.ts"
   },
+  "dependencies": {
+    "vite": "8.4.4"
+  },
   "peerDependencies": {
     "vue": "^3.5.48"
   },
