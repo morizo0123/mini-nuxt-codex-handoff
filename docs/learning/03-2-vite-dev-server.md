@@ -6,11 +6,45 @@
 
 ## 2. 処理フローと主要ファイル
 
-1. `pnpm mini-nuxt dev --cwd playground` を実行する。
-2. `cli/args.ts` が `playground` を絶対パスに解決し、`cli/index.ts` が `dev` の処理を呼ぶ。
-3. `cli/dev.ts` が対象の `index.html` を確認し、Vite の `root` に対象の絶対パスを渡す。
-4. Vite が対象の設定を読み込み、`listen()` で配信を開始する。`printUrls()` がアクセス先を表示する。
-5. `Ctrl+C` で Node.js が `SIGINT` を受け取ると、`server.close()` が待ち受けと監視を閉じる。
+### 起動・画面表示・停止の順番
+
+[3-1 の引数解析](03-1-cli-entry.md#2-処理フローと主要ファイル)から、`dev` と対象フォルダの絶対パスを受け取る。ここでのつなぎ目は `cli/index.ts` の `startDevServer(args.cwd)`。その先の `cli/dev.ts` が対象に `index.html` があることを確認してから Vite を呼ぶ。
+
+```mermaid
+sequenceDiagram
+    participant User as 利用者
+    participant CLI as CLI（Node.js）
+    participant Vite as Vite 開発サーバー
+    participant Browser as ブラウザ
+
+    rect rgba(128, 128, 128, 0.10)
+        User->>CLI: pnpm mini-nuxt dev --cwd playground
+        Note over CLI: 3-1 の結果を使い、startDevServer を呼ぶ
+        CLI->>Vite: createServer で root に対象の絶対パスを渡す
+        Note over Vite: root を基準に vite.config.ts を読み込む
+        Vite-->>CLI: サーバーの準備ができる
+        CLI->>Vite: listen()
+        Vite-->>CLI: ローカルで接続の受付を開始
+        CLI-->>User: printUrls() でアクセス先を表示
+    end
+
+    rect rgba(128, 128, 128, 0.10)
+        User->>Browser: 表示された URL を開く
+        Browser->>Vite: GET /
+        Vite-->>Browser: playground/index.html
+        Browser->>Vite: main.ts や依存モジュールを要求
+        Vite-->>Browser: ブラウザ用に変換した JavaScript
+        Note over Browser: main.ts が Vue アプリを作り、カウンターを描画
+    end
+
+    rect rgba(128, 128, 128, 0.10)
+        User->>CLI: ターミナルで Ctrl+C（SIGINT）
+        CLI->>Vite: server.close()
+        Vite-->>CLI: HTTP の待ち受けとファイル監視を終了
+    end
+```
+
+**URL が出た時点は「接続を待っている」段階。** URL を開くと、ブラウザが Vite にファイルを要求し、受け取ったコードを実行する。カウンターの表示はこの段階で始まる。既存の `pnpm dev` も同じアプリを配信するが、入口は `playground` の Vite スクリプト。上図は `mini-nuxt` の CLI を通る経路を示す。
 
 ## 3. 設計上の判断
 

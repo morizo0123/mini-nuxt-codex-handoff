@@ -6,13 +6,29 @@
 
 ## 2. 処理フローと主要ファイル
 
-```text
-pnpm mini-nuxt dev --cwd playground
-  → ルートの package.json が Node.js を起動
-  → cli/index.ts が process.argv.slice(2) と process.cwd() を取得
-  → cli/args.ts が dev と --cwd を読み、対象フォルダの絶対パスを返す
-  → cli/index.ts がそのコマンドの対応状況を表示
+### コマンドを打ってから対象フォルダが決まるまで
+
+```mermaid
+flowchart TD
+    A["ターミナルで実行<br/>pnpm mini-nuxt dev --cwd playground"]
+    B["pnpm がルートの package.json を読み<br/>Node.js で cli/index.ts を起動"]
+    C["index.ts が渡す入力<br/>argv.slice(2) と現在の作業ディレクトリ"]
+    D{"args.ts<br/>引数なし、またはヘルプ指定？"}
+    E["ヘルプを返す<br/>index.ts が使い方を表示して終了"]
+    F["コマンドとオプションを確認<br/>対象の絶対パスを求め、フォルダの存在を確認"]
+    G["理由を表示して終了コード 1"]
+    H["index.ts に返す結果<br/>コマンド dev と playground の絶対パス"]
+
+    A --> B --> C --> D
+    D -->|はい| E
+    D -->|いいえ| F
+    F -->|引数やパスが不正| G
+    F -->|有効| H
 ```
+
+この例で `process.argv.slice(2)` に入る値は `['dev', '--cwd', 'playground']`。先頭の `pnpm mini-nuxt` はスクリプトを起動するための呼び出しで、CLI が受け取るのはその後ろの3つ。ルートから実行すれば、相対パスの `playground` はプロジェクトルートを基準に解決される。`--cwd` を省略した場合は現在の作業ディレクトリ自体が対象になる。
+
+図の最後は **引数解析の出力**。3-1 時点では `dev` を認識して準備中と表示する。3-2 では、同じ出力から `index.ts` が `startDevServer(args.cwd)` を呼ぶ。[3-2 の起動シーケンス](03-2-vite-dev-server.md#2-処理フローと主要ファイル)
 
 - `packages/core/src/cli/index.ts` はターミナルとの接点で、表示先と終了コードを決める。
 - `packages/core/src/cli/args.ts` は引数を検証し、ヘルプまたはコマンド名と対象ディレクトリを返す。
